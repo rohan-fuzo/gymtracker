@@ -2,8 +2,8 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: '0 8 */5 * *'   # every 5 days at 08:00 UTC — well inside the 7-day pause window
-  workflow_dispatch:          # manual trigger from GitHub Actions tab
+    - cron: '0 8 */3 * *'   # every 3 days at 08:00 UTC
+  workflow_dispatch:         # allow manual trigger
 
 jobs:
   ping:
@@ -12,8 +12,8 @@ jobs:
       - name: Ping Supabase
         run: |
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/workout_sessions?select=id&limit=1" \
+            "https://acyvwbzuyaluruofkbxr.supabase.co/rest/v1/workout_sessions?limit=1" \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}")
-          echo "Supabase response: $STATUS"
-          [ "$STATUS" = "200" ] && echo "✓ Project is alive" || echo "⚠ Unexpected status $STATUS"
+          echo "HTTP $STATUS"
+          [ "$STATUS" = "200" ] || exit 1
