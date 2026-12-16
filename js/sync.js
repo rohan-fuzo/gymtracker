@@ -156,6 +156,13 @@ export function setSyncStatus(status) {
   if(lbl) lbl.textContent = status === 'syncing' ? 'syncing…' : status === 'synced' ? 'synced' : 'error';
 }
 
+// ── Supabase keep-alive: SELECT 1 to prevent free-tier pause (7-day inactivity limit) ──
+export async function keepAlive() {
+  try {
+    await db.from('workout_sessions').select('id').limit(1);
+  } catch(_) {}
+}
+
 // ── Manual sync (triggered by tapping sync dot) ──
 export async function manualSync() {
   const items   = await SyncDB.getAll().catch(() => []);
@@ -177,6 +184,7 @@ export async function updatePendingBadge() {
       lbl.textContent = `${total} pending`;
       lbl.style.color = 'var(--p2)';
     } else {
+      lbl.textContent = store.getState().syncStatus === 'synced' ? 'synced' : '';
       lbl.style.color = '';
     }
   } catch(e) {}

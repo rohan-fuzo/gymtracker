@@ -7,7 +7,7 @@ import { store, Perf, Schema, validated } from './store.js';
 import { prog, DAYS, getTodayDowIndex, getTodayDateStr, parseLocalDate,
          localDateStr, getCalendarWeek, loadWeekActivity, restoreWeekCacheSync,
          getProgrammeState, applyNewStartDate, loadProgrammeConfig } from './programme.js';
-import { setSyncStatus, flushOfflineQueue, updatePendingBadge } from './sync.js';
+import { setSyncStatus, flushOfflineQueue, updatePendingBadge, keepAlive } from './sync.js';
 import { db } from './config.js';
 import * as localdb from './localdb.js';
 import { exData, loadExerciseData, getTravelMode } from './data.js';
@@ -94,6 +94,7 @@ async function init(){
   setSyncStatus('synced');
 
   // ── Background: flush pending queue + pull fresh data from Supabase ──
+  keepAlive();
   flushOfflineQueue();
   if (navigator.onLine) {
     localdb.pullFromSupabase()
